@@ -117,7 +117,7 @@ All communication happens locally over the device hotspot.
 - **Filename**: `Author - YYYY-MM-DD - Title.epub`
 - **Location on X4**: `/send-to-x4/`
 - **Content**: Clean text with title and basic metadata
-- **Images**: Not included (text-focused by design)
+- **Images**: Embedded for offline reading (downloaded and included in EPUB)
 
 ---
 
@@ -142,10 +142,10 @@ All communication happens locally over the device hotspot.
 
 ## Known Limitations
 
-- Text-only (images are not included)
 - Requires manual WiFi switching
 - Works best on long-form, reading-oriented pages
 - Not a read-later service or cloud sync tool
+- Image downloads may fail if source requires authentication or has CORS restrictions
 
 ---
 

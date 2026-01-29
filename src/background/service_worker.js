@@ -9,6 +9,7 @@ importScripts(
     '../utils/logger.js',
     '../utils/sanitize.js',
     '../epub/epub_templates.js',
+    '../epub/epub_image_processor.js',
     '../epub/epub_builder.js',
     '../upload/x4_upload_tab.js',
     '../upload/crosspoint_upload.js',

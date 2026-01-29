@@ -26,20 +26,37 @@ const EpubBuilder = {
             uuid: uuid
         };
 
+        // Process images in the body HTML
+        console.log('[EPUB Builder] Processing images...');
+        const { html: processedHtml, images } = await EpubImageProcessor.processImages(
+            article.body,
+            article.url || article.sourceUrl
+        );
+        console.log('[EPUB Builder] Images processed:', images.length);
+
+        // Update article body with processed HTML
+        const articleWithImages = { ...article, body: processedHtml };
+
         // Add mimetype file (must be first and uncompressed)
         zip.file('mimetype', EpubTemplates.mimetype, { compression: 'STORE' });
 
         // Add container.xml in META-INF
         zip.file('META-INF/container.xml', EpubTemplates.containerXml);
 
-        // Add content.opf
-        zip.file('OEBPS/content.opf', EpubTemplates.contentOpf(metadata));
+        // Add content.opf (with image manifest)
+        zip.file('OEBPS/content.opf', EpubTemplates.contentOpf(metadata, images));
 
         // Add toc.ncx
         zip.file('OEBPS/toc.ncx', EpubTemplates.tocNcx(metadata));
 
         // Add content.xhtml (pass full article including url)
-        zip.file('OEBPS/content.xhtml', EpubTemplates.contentXhtml(article));
+        zip.file('OEBPS/content.xhtml', EpubTemplates.contentXhtml(articleWithImages));
+
+        // Add images to EPUB
+        for (const image of images) {
+            console.log('[EPUB Builder] Adding image to zip:', image.filename);
+            zip.file(image.path, image.data, { binary: true });
+        }
 
         // Generate the EPUB as a Blob
         const epubBlob = await zip.generateAsync({

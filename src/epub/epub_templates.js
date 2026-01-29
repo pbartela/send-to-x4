@@ -21,8 +21,9 @@ const EpubTemplates = {
   /**
    * Generate content.opf
    * @param {Object} metadata - { title, author, date, uuid }
+   * @param {Array} images - Array of image objects { filename, mimeType }
    */
-  contentOpf(metadata) {
+  contentOpf(metadata, images = []) {
     const { title, author, date, uuid } = metadata;
     const creatorLine = author
       ? `    <dc:creator>${this.escapeXml(author)}</dc:creator>`
@@ -30,6 +31,14 @@ const EpubTemplates = {
     const dateLine = date
       ? `    <dc:date>${this.escapeXml(date)}</dc:date>`
       : '';
+
+    // Generate image manifest items
+    const imageItems = images.map((img, index) => {
+      const mediaType = img.mimeType || 'image/jpeg';
+      return `    <item id="img${index}" href="images/${img.filename}" media-type="${mediaType}"/>`;
+    }).join('\n');
+
+    const imageManifest = imageItems ? '\n' + imageItems : '';
 
     return `<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" unique-identifier="bookid" version="2.0">
@@ -42,7 +51,7 @@ ${dateLine}
   </metadata>
   <manifest>
     <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
-    <item id="content" href="content.xhtml" media-type="application/xhtml+xml"/>
+    <item id="content" href="content.xhtml" media-type="application/xhtml+xml"/>${imageManifest}
   </manifest>
   <spine toc="ncx">
     <itemref idref="content"/>
@@ -131,6 +140,22 @@ ${dateLine}
       padding-left: 1em;
       border-left: 3px solid #ccc;
       font-style: italic;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 1em auto;
+    }
+    figure {
+      margin: 1em 0;
+      text-align: center;
+    }
+    figcaption {
+      font-size: 0.85em;
+      color: #666;
+      font-style: italic;
+      margin-top: 0.5em;
     }
   </style>
 </head>
